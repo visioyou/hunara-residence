@@ -1,8 +1,12 @@
-# Hunara Residence
+<p align="center">
+  <img src="frontend/public/logo.png" alt="Logo Hunara Residence" width="120">
+</p>
+
+<h1 align="center">Hunara Residence</h1>
 
 Sistem manajemen perumahan sederhana untuk pengelola, bendahara, dan warga. Hunara Residence membantu mencatat data rumah dan penghuni, membuat tagihan iuran bulanan, mencatat pembayaran, menerbitkan pengumuman, menerima laporan warga, dan mengatur jadwal ronda serta kegiatan lingkungan.
 
-![Dashboard Hunara Residence](docs/screenshots/desktop.png)
+![Halaman masuk Hunara Residence](docs/screenshots/desktop.png)
 
 ## Fitur
 
@@ -24,7 +28,7 @@ Sistem manajemen perumahan sederhana untuk pengelola, bendahara, dan warga. Huna
 - **Laporan keuangan**: pemasukan iuran dan pengeluaran per bulan, selisih, tunggakan, dan unduh CSV untuk rapat warga. Tanggal pengeluaran dan bulan laporan divalidasi, dan CSV aman dari formula injection spreadsheet.
 - **Impor dan foto**: impor penghuni dari CSV berformat nama,blok,nomor,telepon,status (pemisah koma maupun titik koma Excel didukung, nama bertanda kutip ditangani, baris duplikat dilewati dengan laporan per baris), serta foto rumah yang divalidasi isi gambarnya dan dapat diunggah admin.
 - **Pencarian menyeluruh dan filter blok**: cari rumah, penghuni, pengumuman, kendaraan, tamu, dan fasilitas dari bilah atas, filter tunggakan per blok di halaman iuran.
-- **Antarmuka Bahasa Indonesia** yang responsif untuk ponsel, tablet, dan desktop, dengan logo Hunara Residence (lengkung pintu navy dengan daun hijau lime), sidebar navy berkelompok (Utama, Keuangan, Warga, Lingkungan) dengan menu aktif hijau lime, aksen navy dan hijau daun lime, tabel lega dengan badge status berwarna, keadaan kosong dan loading yang jelas di semua daftar, serta mode gelap dengan saklar di kartu Tampilan pada halaman Akun Saya yang pilihannya tersimpan di peramban.
+- **Antarmuka Bahasa Indonesia** yang responsif untuk ponsel, tablet, dan desktop, dengan logo Hunara Residence (lengkung pintu navy dengan daun hijau lime), sidebar terang berkelompok (Utama, Keuangan, Warga, Lingkungan) dengan menu aktif hijau lime, aksen navy dan hijau daun lime, tabel lega dengan badge status berwarna, keadaan kosong dan loading yang jelas di semua daftar, serta mode gelap dengan saklar di kartu Tampilan pada halaman Akun Saya yang pilihannya tersimpan di peramban.
 
 ## Teknologi
 
@@ -109,7 +113,7 @@ hunara-residence/
     hunara.db           Database SQLite lokal (dibuat otomatis)
   docs/
     screenshots/
-      desktop.png       Tangkapan layar dashboard
+      desktop.png       Tangkapan layar halaman masuk
   README.md
   LICENSE
 ```
