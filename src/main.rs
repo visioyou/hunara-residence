@@ -30,6 +30,33 @@ struct AppState {
     db: Arc<Mutex<Connection>>,
 }
 
+/// Logo Hunara yang dipakai sebagai foto profil awal Admin Pengelola.
+const ADMIN_LOGO_PNG: &[u8] = include_bytes!("../frontend/public/logo.png");
+
+fn admin_logo_avatar_data() -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut encoded = String::with_capacity((ADMIN_LOGO_PNG.len() + 2) / 3 * 4);
+    for chunk in ADMIN_LOGO_PNG.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = *chunk.get(1).unwrap_or(&0) as u32;
+        let b2 = *chunk.get(2).unwrap_or(&0) as u32;
+        let value = (b0 << 16) | (b1 << 8) | b2;
+        encoded.push(TABLE[((value >> 18) & 63) as usize] as char);
+        encoded.push(TABLE[((value >> 12) & 63) as usize] as char);
+        encoded.push(if chunk.len() > 1 {
+            TABLE[((value >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        encoded.push(if chunk.len() > 2 {
+            TABLE[(value & 63) as usize] as char
+        } else {
+            '='
+        });
+    }
+    format!("data:image/png;base64,{encoded}")
+}
+
 /// Kunci database yang tahan racun: bila sebuah handler panic selagi
 /// memegang kunci, kunci berikutnya tetap bisa diambil (isi koneksi
 /// SQLite tidak rusak oleh panic Rust), jadi API tidak mati permanen.
@@ -3617,6 +3644,18 @@ fn migrate(conn:&Connection){
     ensure_column(conn,"users","recovery_code_hash","recovery_code_hash TEXT");
     ensure_column(conn,"houses","photo_data","photo_data TEXT");
     ensure_column(conn,"users","avatar_data","avatar_data TEXT");
+    let _ = conn.execute_batch("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);");
+    // Sekali jalan: foto profil Admin Pengelola memakai logo Hunara.
+    // Penanda mencegah logo dipasang lagi bila admin kemudian mengganti
+    // atau menghapus foto profilnya sendiri. Pengguna lain tidak diubah.
+    let admin_logo_avatar: i64 = conn.query_row("SELECT COUNT(*) FROM settings WHERE key='admin_logo_avatar_v1'", [], |r| r.get(0)).unwrap_or(0);
+    if admin_logo_avatar == 0 {
+        let _ = conn.execute(
+            "UPDATE users SET avatar_data=?1 WHERE username='admin' AND role='admin'",
+            params![admin_logo_avatar_data()],
+        );
+        let _ = conn.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('admin_logo_avatar_v1','1')", []);
+    }
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
          CREATE TABLE IF NOT EXISTS login_attempts (
@@ -3846,8 +3885,8 @@ fn seed_if_empty(conn: &Connection) {
     // penghuni, dan tagihannya dibuat oleh seed_example_users. Admin yang
     // sudah ada di database lama tidak pernah diubah oleh seed ini.
     conn.execute(
-        "INSERT INTO users (username, password_hash, name, role, house_id, active, is_demo, must_change_password) VALUES ('admin', ?1, 'Admin Pengelola', 'admin', NULL, 1, 0, 1)",
-        params![hash_password("admin123")],
+        "INSERT INTO users (username, password_hash, name, role, house_id, active, is_demo, must_change_password, avatar_data) VALUES ('admin', ?1, 'Admin Pengelola', 'admin', NULL, 1, 0, 1, ?2)",
+        params![hash_password("admin123"), admin_logo_avatar_data()],
     )
     .expect("seed admin");
     println!("Akun admin awal selesai dibuat.");
