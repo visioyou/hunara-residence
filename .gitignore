@@ -1,0 +1,17 @@
+# Rust
+/target/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Database lokal
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Lainnya
+.DS_Store
+*.log
